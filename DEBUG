@@ -1,0 +1,10 @@
+if you faced KeyError: 'ContainerConfig'
+
+ - docker-compose down -v  # stop and remove volumes
+ - docker system prune -af  # WARNING: this removes unused containers, images, networks
+ - docker-compose build --no-cache
+ 	-->  -v ensures volumes are removed to avoid binding issues.
+ 	--> --no-cache ensures old broken layers aren't reused.
+ - docker-compose up
+
+

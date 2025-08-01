@@ -1,0 +1,96 @@
+What is Docker Compose?
+
+ - Docker Compose is a tool that,
+ - Lets you define multi-container apps in a single YAML file
+ - Replaces running docker build, docker run, docker network create, etc., manually
+ - Automatically handles container networking, dependency order, volume mounts, and more
+ - You define everything in docker-compose.yml → then run: docker-compose up --build
+
+What Happens Under the Hood? 
+
+Step1: Builds Images (if needed)
+
+       php:
+       build: ./app
+       - Internally runs:
+       - docker build -t dockerized-php-app_php ./app
+       - So it creates an image like: dockerized-php-app_php
+
+Step 2: Creates a Custom Docker Network
+
+       - docker network create dockerized-php-app_default
+       - It’s an isolated bridge network
+       - All services in this docker-compose.yml can communicate on it via service name (DNS)
+
+Step 3: Starts Containers
+
+       services:
+       php:
+         ...
+       mysql:
+         ...
+       - Internally runs something like:
+       - docker run -d --network dockerized-php-app_default --name dockerized-php-app_php_1 ...
+       - docker run -d --network dockerized-php-app_default --name dockerized-php-app_mysql_1 ...
+       - PHP container gets a hostname php
+       - MySQL container gets a hostname mysql
+       
+
+Step 4: Respects depends_on
+
+       depends_on:
+        - mysql  
+       
+        - This ensures MySQL starts before PHP, but does NOT wait for it to be ready. We’ll fix that using healthcheck in the next section.
+
+Step 5: Mounts Volumes
+       volumes:
+         - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+         - This mounts the local file into the MySQL container — which then auto-runs it during startup
+
+Step 6: Environment Variables Passed into Containers                 
+       environment:
+         MYSQL_ROOT_PASSWORD: rootpass
+        - This is injected into the container as: export MYSQL_ROOT_PASSWORD=rootpass
+        - Used by MySQL image to bootstrap root user.
+
+Step 7: Port Mapping
+       ports:
+      	 - "8080:80"         
+        - Host port 8080
+        - To container's Apache port 80
+        - So you can open the app in your browser.
+
+Step 8: Container Names & DNS
+        - You don’t need to know internal IPs! Compose gives auto-DNS
+        - php container can access MySQL via hostname: mysql
+        - MySQL can be pinged as: mysql, not 172.18.0.x
+
+Step 9: Shared Volumes
+       volumes:
+         db_data:        
+        - This creates a named volume (persists even if containers are deleted).
+        - Stored under: /var/lib/docker/volumes/
+
+Step 10: Log Aggregation & Stream Output
+        - Compose also collects logs and streams them in terminal: docker logs <container_id>  # or just use `docker-compose logs`
+
+
+
+
+To Can Inspect Everything   
+
+
+ -- docker network ls
+ -- docker network inspect dockerized-php-app_default
+
+ -- docker ps
+ -- docker exec -it dockerized-php-app_mysql_1 bash
+
+ -- docker images
+ -- docker volume ls
+
+       	  
+
+       
+

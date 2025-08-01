@@ -1,0 +1,54 @@
+Step-by-Step: Run the Dockerized PHP + MySQL App
+
+1. docker-compose up --build
+
+Docker Compose will automatically do everything for you:
+-----------------------------------------------------------
+ - Build the PHP image from the app/Dockerfile
+ - Pull the official MySQL image from Docker Hub (if not already downloaded)
+ - Create containers for both services 
+ - Start them
+ - Link them on a virtual network 
+ - When you run docker-compose, it creates a new isolated bridge network (unless specified).
+ - Yes, containers are process-isolated from each other. But they can communicate over the virtual network created by Docker Compose
+ - Docker Compose gives each service a DNS hostname based on the service name in the docker-compose.yml.
+ - From inside the php container:
+ 	- ping mysql    --> Works! DNS works inside Docker network
+ - Ofcourse they can able to communicate vi IP without any Doubt 	
+ - Other containers outside this project can't access them
+ 
+2. Open your browser and go to
+
+ - You should see a simple HTML form
+ - Username + Password → Register
+ - Submit the Form
+ - You should see:
+    - User registered successfully!
+
+3. Check MySQL Container  
+ - docker ps
+ - docker exec -it dockerized-php-app_mysql_1 mysql -u root -p
+ - Enter the Password
+ - SHOW DATABASES;
+ - USE myapp;
+ - SELECT * FROM users;
+
+4. Stop the Project 
+
+ - Ctrl+C   # To stop docker-compose
+ - docker-compose down -v
+
+
+Result:
+
+ - Ran a multi-container app using Docker Compose
+ - Connected containers using virtual DNS
+ - Initialized a MySQL database from .sql script
+ - Used PHP to store and retrieve data from MySQL
+
+
+
+
+
+
+

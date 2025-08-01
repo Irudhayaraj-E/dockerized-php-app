@@ -1,0 +1,6 @@
+apache-logs/
+db_data/
+vendor/
+.env
+*.log
+.DS_Store

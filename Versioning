@@ -1,0 +1,10 @@
+What Happens When You Update the Code?
+
+Let’s say you changed index.php or updated the Dockerfile — here’s what happens:
+ -  If You Run docker-compose up Normally
+ - Docker does NOT rebuild the image automatically
+ - The changes to index.php will NOT be reflected unless you force rebuild
+ - docker-compose up --build
+   -- Rebuild the PHP image (from ./app/Dockerfile)
+   -- Replace the existing container with the new version (no versioning unless you tag manually)
+   -- Keep MySQL volume as is (no data loss unless you remove volumes)
